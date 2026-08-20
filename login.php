@@ -1,59 +1,161 @@
 <?php
+session_start();
 require 'db_connect.php';
 
 $message = "";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+
     $email = $_POST['email'];
+    $password = $_POST['password'];
     $role = $_POST['role'];
 
-    $sql = "SELECT * FROM Users WHERE email = '$email' AND role = '$role'";
+    $sql = "SELECT * FROM Users 
+            WHERE email = '$email' 
+            AND role = '$role'";
+
     $result = mysqli_query($conn, $sql);
 
     if (mysqli_num_rows($result) > 0) {
-        header("Location: view_data.php");
-        exit();
+
+        $user = mysqli_fetch_assoc($result);
+
+        if (password_verify($password, $user['password_hash'])) {
+
+            $_SESSION['user_id'] = $user['user_id'];
+            $_SESSION['name'] = $user['name'];
+            $_SESSION['email'] = $user['email'];
+            $_SESSION['role'] = $user['role'];
+
+            header("Location: dashboard.php");
+            exit();
+
+        } else {
+            $message = "Wrong password!";
+        }
+
     } else {
-        $message = "User not found! Check your email and role.";
+        $message = "User not found!";
     }
 }
 ?>
+
 <!DOCTYPE html>
 <html>
 <head>
-    <title>BRACU Parking - Login</title>
+
+    <title>BRACU Parking Login</title>
+
     <style>
-        body { font-family: Arial, sans-serif; padding: 50px; background-color: #f4f4f4; }
-        .box { width: 320px; margin: auto; padding: 25px; background: white; border: 1px solid #ccc; border-radius: 5px; }
-        h2 { text-align: center; color: #003366; }
-        label { font-weight: bold; display: block; margin-top: 10px; }
-        input, select { width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box; }
-        button { width: 100%; padding: 10px; background-color: #003366; color: white; border: none; margin-top: 15px; cursor: pointer; font-weight: bold; }
-        .error { color: red; text-align: center; margin-top: 10px; }
+
+        body {
+            font-family: Arial;
+            background-color: #eeeeee;
+        }
+
+        .login-box {
+            width: 350px;
+            margin: 100px auto;
+            padding: 25px;
+            background-color: white;
+            border: 1px solid #ccc;
+        }
+
+        h2 {
+            text-align: center;
+            color: #003366;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 20px;
+            background-color: #003366;
+            color: white;
+            border: none;
+        }
+
+        .error {
+            color: red;
+            text-align: center;
+        }
+
     </style>
+
 </head>
+
 <body>
 
-    <div class="box">
-        <h2>BRACU Parking Login</h2>
-        
-        <?php if ($message != "") echo "<p class='error'>$message</p>"; ?>
+<div class="login-box">
 
-        <form method="POST" action="login.php">
-            <label>Email Address:</label>
-            <input type="email" name="email" value="tanvir.ahmed@g.bracu.ac.bd" required>
+    <h2>BRACU Parking</h2>
 
-            <label>User Role:</label>
-            <select name="role">
-                <option value="Student">Student</option>
-                <option value="Faculty">Faculty</option>
-                <option value="Staff">Staff</option>
-                <option value="Visitor">Visitor</option>
-            </select>
+    <p style="text-align:center;">
+        Parking Management System
+    </p>
 
-            <button type="submit">Login (SELECT Query)</button>
-        </form>
-    </div>
+    <?php
+    if ($message != "") {
+        echo "<p class='error'>$message</p>";
+    }
+    ?>
+
+    <form method="POST">
+
+        <label>Email:</label>
+
+        <input
+            type="email"
+            name="email"
+            placeholder="Enter email"
+            required
+        >
+
+        <label>Password:</label>
+
+        <input
+            type="password"
+            name="password"
+            placeholder="Enter password"
+            required
+        >
+
+        <label>Role:</label>
+
+        <select name="role" required>
+
+            <option value="">Select Role</option>
+
+            <option value="student">Student</option>
+
+            <option value="faculty">Faculty</option>
+
+            <option value="staff">Staff</option>
+
+            <option value="visitor">Visitor</option>
+
+            <option value="admin">Admin</option>
+
+        </select>
+
+        <button type="submit">
+            Login
+        </button>
+
+    </form>
+
+</div>
 
 </body>
 </html>
